@@ -153,7 +153,7 @@ void Spurv::LevelManager::CreateTestLevel(entt::registry &registry, AssetManager
 
     {
     /*
-    std::vector<glm::vec3> pointCloud = LoadPointsBinaries("Assets/BorrowedAssets/laz_binary.bin");
+    std::vector<glm::vec3> pointCloud = LoadPointsBinaries("Assets/LAS/laz_binary.bin");
     Components::CTriangleTerrain terrain = LoadTriangleTerrainFromPointCloud(pointCloud);
     MeshData terrainMeshData = Tools::CreateMeshFromTriangleTerrain(terrain);
     const MeshFilepathHandle terrainMesh = assetManager.CreateMesh(terrainMeshData);
@@ -348,7 +348,7 @@ void Spurv::LevelManager::CreateVsimExamSpace(entt::registry& registry, AssetMan
 	{ // terrain from bin
 		
 		
-		std::vector<glm::vec3> pointCloud = LoadPointsBinaries("Assets/BorrowedAssets/laz_binary.bin");
+		std::vector<glm::vec3> pointCloud = LoadPointsBinaries("Assets/LAS/laz_binary.bin");
 		Components::CTriangleTerrain terrain = LoadTriangleTerrainFromPointCloud(pointCloud, 1, 40);
 	
 		// Triangle terrain to spline surface
