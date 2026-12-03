@@ -1,0 +1,22 @@
+#version 460 core
+
+layout (local_size_x = 16, local_size_y = 16) in;
+
+struct Light
+{
+    vec4 PositionAndRadius;
+    vec4 ColourAndAmbient;
+    vec4 Specular;
+};
+
+layout (std430, binding = 0) readonly buffer LightBuffer { Light uLights[]; };
+layout (std430, binding = 1) writeonly buffer TileLightCountBuffer { uint uTileLightCount[]; };
+
+void main()
+{
+    if (gl_LocalInvocationIndex != 0)
+        return;
+
+    uint slot = gl_WorkGroupID.y * gl_NumWorkGroups.x + gl_WorkGroupID.x;
+    uTileLightCount[slot] = uLights.length();
+}

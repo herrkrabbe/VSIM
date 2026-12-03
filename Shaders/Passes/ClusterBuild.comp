@@ -1,0 +1,108 @@
+#version 460 core
+
+layout (location = 1) uniform mat4 uProjection;
+layout (location = 2) uniform mat4 uView;
+
+
+layout (local_size_x = 16, local_size_y = 9) in;
+
+
+// We don't use farplane, so we can actually see stuff
+const float closeDistance = 0.05;
+const float startSlice = 1.0;
+const float farDistance = 1000.0;
+
+
+struct Light
+{
+    vec4 PositionAndRadius;
+    vec4 ColourAndAmbient;
+    vec4 Specular;
+};
+
+struct Box
+{
+    vec4 Min;
+    vec4 Max;
+};
+
+
+layout (std430, binding = 0) readonly buffer LightBuffer { Light uLights[]; };
+layout (std430, binding = 3) writeonly buffer BoxBuffer { Box uBoxes[]; };
+layout (std430, binding = 4) writeonly buffer ClusterLightCountBuffer { uint uClusterLightCount[]; };
+layout (std430, binding = 5) writeonly buffer ClusterLightBuffer { uint uClusterLight[]; };
+
+
+const uint MaxLightsPerCluster = 1100u;
+
+void main()
+{
+    uint column = gl_GlobalInvocationID.x;
+    uint row = gl_GlobalInvocationID.y;
+    uint slice = gl_GlobalInvocationID.z;
+
+    float sliceNear;
+    if (slice == 0)
+    {
+        sliceNear = closeDistance;
+    }
+    else
+    {
+        sliceNear = pow(farDistance / startSlice, float(slice)/24.0) * startSlice;
+    }
+    float sliceFar = pow(farDistance / startSlice, float(slice+1)/24.0) * startSlice;
+
+
+    vec2 ndcStart = vec2(float(column) / 16.0, float(row) / 9.0) * 2 - 1;
+    vec2 ndcEnd = vec2(float(column+1) / 16.0, float(row+1) / 9.0) * 2 - 1;
+    float ndcNear = (uProjection[3][2] - uProjection[2][2] * sliceNear) / sliceNear;
+    float ndcFar = (uProjection[3][2] - uProjection[2][2] * sliceFar) / sliceFar;
+
+
+    mat4 inverseProjection = inverse(uProjection);
+    vec3 boxMin = vec3(1e30);
+    vec3 boxMax = vec3(-1e30);
+
+    for (int i = 0; i < 2; i++)
+    {   float x = vec2(ndcStart.x, ndcEnd.x)[i];
+
+        for (int j = 0; j < 2; j++)
+        {   float y = vec2(ndcStart.y, ndcEnd.y)[j];
+
+            for (int k = 0; k < 2; k++)
+            {   float z = vec2(ndcNear, ndcFar)[k];
+
+                vec4 p = inverseProjection * vec4(x, y, z, 1);
+                vec3 point = p.xyz / p.w;
+                boxMin = min(boxMin, point);
+                boxMax = max(boxMax, point);
+            }
+        }
+
+    }
+
+    uint slot = (slice * 16*9) + (row * 16) + column;
+    uBoxes[slot] = Box(vec4(boxMin, 1.0), vec4(boxMax, 1.0));
+
+
+    uint count = 0;
+    for (int i = 0; i < uLights.length(); i++)
+    {
+        vec3 lightCentre = (uView * vec4(uLights[i].PositionAndRadius.xyz, 1.0)).xyz;
+        float lightRadius = uLights[i].PositionAndRadius.w;
+
+        vec3 closestPointToTile = clamp(lightCentre, boxMin, boxMax);
+        float distanceFromPointToLight = distance(closestPointToTile, lightCentre);
+
+        if (distanceFromPointToLight < lightRadius)
+        {
+            if (count < MaxLightsPerCluster)
+            {
+                uClusterLight[slot * MaxLightsPerCluster + count] = i;
+                count++;
+            }
+        }
+    }
+
+    uClusterLightCount[slot] = count;
+}

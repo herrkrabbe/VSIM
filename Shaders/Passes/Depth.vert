@@ -1,0 +1,15 @@
+#version 460 core
+
+layout (location = 0) in vec3 localPos;
+layout (location = 3) in mat4 aModel;
+
+
+layout (location = 1) uniform mat4 uProjection;
+layout (location = 2) uniform mat4 uView;
+
+invariant gl_Position;
+void main()
+{
+    vec4 worldPos = aModel * vec4(localPos, 1.0f);
+    gl_Position = uProjection * uView * worldPos;
+}

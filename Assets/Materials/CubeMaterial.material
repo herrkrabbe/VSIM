@@ -1,0 +1,9 @@
+{
+    "albedoTexture": "Assets/BrickTexture.jpg",
+    "colour": [
+        1.0,
+        1.0,
+        1.0
+    ],
+    "shader": "Phong"
+}

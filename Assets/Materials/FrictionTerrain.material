@@ -1,0 +1,9 @@
+{
+    "albedoTexture": "Assets/FrictionTerrain.png",
+    "colour": [
+        1.0,
+        1.0,
+        1.0
+    ],
+    "shader": "Phong"
+}

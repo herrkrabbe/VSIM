@@ -1,0 +1,9 @@
+{
+    "albedoTexture": "Assets/hund.bmp",
+    "colour": [
+        1.0,
+        1.0,
+        1.0
+    ],
+    "shader": "Basic"
+}
