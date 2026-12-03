@@ -107,146 +107,6 @@ void Spurv::LevelManager::CreateTestLevel(entt::registry &registry, AssetManager
     const entt::entity cameraEntity = registry.create();
     registry.emplace<Components::CTransform>(cameraEntity, glm::vec3(-5.0f, 6.0f, 42.0f), glm::vec3(-20.0f, 0.0f, 0.0f));
     registry.emplace<Components::CActivatedCamera>(cameraEntity, 65.0f, false, glm::vec3(0.0f, 1.0f, 0.0f), glm::vec3(0.0f, 0.0f, -1.0f));
-
-
-    //const entt::entity lampEntity = registry.create();
-    //registry.emplace<Components::CTransform>(lampEntity, glm::vec3(0.0f, 15.0f, 5.0f), glm::zero<glm::vec3>());
-    //registry.emplace<Components::CMesh>(lampEntity, sphereMeshFilepathHandle, lampMaterialFilepathHandle);
-    //registry.emplace<Components::CLight>(lampEntity);
-
-
-
-    {
-		//entt::entity suzanneEntity = registry.create();
-		//entt::entity suzanneEntity2 = Tools::CreateChild(registry, suzanneEntity);
-		//
-		//registry.emplace<Components::CTransform>(suzanneEntity, glm::vec3(0.0f), glm::vec3(2.0f, 2.0f, 0.0f), glm::vec3(1.0f));
-		//registry.emplace<Components::CMesh>(suzanneEntity, suzanneMeshFilepathHandle, hundMaterialFilepathHandle);
-		//registry.emplace<Components::CScript>(suzanneEntity, "Game/SurvivorLike/Suzanne.lua");
-		//registry.emplace<Components::CVelocityRotation>(suzanneEntity, glm::vec3(0.5f, 0.f, 0.f), glm::vec3(0.f), glm::vec3(0.f), glm::vec3(0.f));
-		//Debug::DrawDebugLine(registry, glm::vec3(0.0f, 0.0f, 0.0f), glm::vec3(0.0f, 10.0f, 0.0f), glm::vec3(1.0f, 0.0f, 0.0f), 10.);
-		//
-		//registry.emplace<Components::CTransform>(suzanneEntity2, glm::vec3(0.0f, 3.f, 0.f), glm::vec3(0.0f, -1.0f, 2.0f), glm::vec3(1.0f));
-		//registry.emplace<Components::CMesh>(suzanneEntity2, suzanneMeshFilepathHandle, hundMaterialFilepathHandle);
-		//Debug::DrawDebugBox(registry, glm::vec3(0.0f, 3.0f, 0.f), glm::vec3(1.0f), glm::vec3(1.0f, 0.0f, 0.0f), 10.0);
-		//Debug::DrawDebugSphere(registry, glm::vec3(0.0f, 3.0f, 0.0f), 2.0f, glm::vec3(1.0f, 0.0f, 0.0f), 10.0);
-    }
-
-    {
-    //if (explosionData and explosionData->IsValid())
-    //{
-    //    /*
-    //    registry.emplace<Components::SoundSource>(suzanneEntity, explosionData->GetBuffer(), true, 1.0f);
-    //    registry.get<Components::SoundSource>(suzanneEntity).Play();
-    //    */
-    //}
-    //else
-    //{
-    //    LOG(Level, Spurv::LogLevel::Warning, "Explosion sound failed to load");
-    //}
-    }
-
-
-
-
-
-
-    {
-    /*
-    std::vector<glm::vec3> pointCloud = LoadPointsBinaries("Assets/LAS/laz_binary.bin");
-    Components::CTriangleTerrain terrain = LoadTriangleTerrainFromPointCloud(pointCloud);
-    MeshData terrainMeshData = Tools::CreateMeshFromTriangleTerrain(terrain);
-    const MeshFilepathHandle terrainMesh = assetManager.CreateMesh(terrainMeshData);
-
-    const entt::entity terrainEntity = registry.create();
-
-	// Triangle terrain to spline surface
-	{
-		Spurv::Components::CBSplineSurface splineSurface{ terrain };
-		MeshData splineSurfaceMeshData{ Spurv::Components::CBSplineSurface::MakeMesh(splineSurface, "TerrainSplineSurface") };
-		const MeshFilepathHandle splineSurfaceMesh = assetManager.CreateMesh(splineSurfaceMeshData);
-
-		const entt::entity splineSurfaceEntity = registry.create();
-		registry.emplace<Components::CBSplineSurface>(splineSurfaceEntity, std::move(splineSurface));
-
-		registry.emplace<Components::CTransform>(splineSurfaceEntity, glm::vec3{ 20.f, 25.f, 80.f }, glm::zero<glm::vec3>(), glm::vec3(1.f));
-		registry.emplace<Components::CMesh>(splineSurfaceEntity, splineSurfaceMesh, lampMaterialFilepathHandle);
-	}
-    */
-    //registry.emplace<Components::CTriangleTerrain>(terrainEntity, std::move(terrain));
-	//
-    //registry.emplace<Components::CTransform>(terrainEntity, glm::vec3(0.0f), glm::zero<glm::vec3>());
-    //registry.emplace<Components::CMesh>(terrainEntity, terrainMesh, lampMaterialFilepathHandle);
-	//
-    //auto physicsBallEntity = registry.create();
-    //registry.emplace<Components::CPhysicsBall>(physicsBallEntity, 0.5f);
-    //registry.emplace<Components::CTransform>(physicsBallEntity, glm::vec3{20.f, 15.f, 80.f}, glm::vec3(), glm::vec3(1.f));
-    //registry.emplace<Components::CVelocityRotation>(physicsBallEntity);
-    //registry.emplace<Components::CMesh>(physicsBallEntity, sphereMeshFilepathHandle, lampMaterialFilepathHandle);
-
-    }
-
-
-
-    /*
-    // Test case spline surface
-    {
-        Spurv::Components::CBSplineSurface splineSurface{};
-        MeshData splineSurfaceMeshData{Spurv::Components::CBSplineSurface::MakeMesh(splineSurface, "SplineTest")};
-        CalculateNormals(splineSurfaceMeshData);
-        const MeshFilepathHandle splineSurfaceMesh = assetManager.CreateMesh(splineSurfaceMeshData);
-
-        const entt::entity splineSurfaceEntity = registry.create();
-        registry.emplace<Components::CBSplineSurface>(splineSurfaceEntity, std::move(splineSurface));
-
-        registry.emplace<Components::CTransform>(splineSurfaceEntity, glm::vec3{0.f, 0.f, 0.f}, glm::zero<glm::vec3>(), glm::vec3(10.f));
-        registry.emplace<Components::CMesh>(splineSurfaceEntity, splineSurfaceMesh, lampMaterialFilepathHandle);
-    }
-    */
-
-	
-
-
-
-    //const std::vector<MaterialFilepathHandle> stressMaterials = {vikingMaterialFilepathHandle, brickMaterialFilepathHandle};
-    // 101³ is the max amount the engine supports
-    //SpawnInGrid(registry, assetManager, 15, 5.0f, suzanneMeshFilepathHandle, stressMaterials, true);
-
-
-    //const std::vector<MaterialFilepathHandle> stressMaterials = {lampMaterialFilepathHandle, cubeMaterialFilepathHandle};
-    //// 101³ is the max amount the engine supports
-    //SpawnInGrid(registry, assetManager, 50, 5.0f, suzanneMeshFilepathHandle, stressMaterials);
-
-    //// Moving light
-    //{
-    //    using namespace Spurv::Components;
-    //    CTransform pathPoint1(glm::vec3(-10.f, 0.f, 0.f), glm::vec3(0.f, 0.f, 0.f));
-    //    CTransform pathPoint2{{10.f, 0.f, 0.f}, {0.f, 0.f, 0.f}};
-    //    std::vector<CTransform> path = {pathPoint1, pathPoint2};
-    //    auto lightEntity = registry.create();
-    //    registry.emplace<CLight>(lightEntity);
-    //    registry.emplace<CTransform>(lightEntity, pathPoint1);
-    //    registry.emplace<CLinearPath>(lightEntity, path);
-    //}
-
-	// Collision test level
-	{
-		//using namespace Spurv::Components;
-		//entt::entity ball{ registry.create() };
-		//entt::entity staticObject{ registry.create() };
-		//registry.emplace<CPhysicsBall>(ball, 0.5f);
-		//registry.emplace<CTransform>(ball, glm::vec3{ -10.f, 0.f, 32.5f }, glm::vec3{0.f}, glm::vec3{1.0f});
-		//registry.emplace<CVelocityRotation>(ball, glm::vec3{ 3.f, 0.f, 0.f });
-		//registry.emplace<CMesh>(ball, sphereMeshFilepathHandle, vikingMaterialFilepathHandle);
-		//registry.emplace<CColliderType>(ball, EColliderType::Sphere);
-		//registry.replace<CColliderSphere>(ball, 1.f);
-		//
-		//registry.emplace<CStaticPhysicsObject>(staticObject);
-		//registry.emplace<CTransform>(staticObject, glm::vec3{ 0.f, 0.f, 32.5f }, glm::vec3{ 0.f }, glm::vec3{ 1.0f });
-		//registry.emplace<CMesh>(staticObject, cubeMeshFilepathHandle, brickMaterialFilepathHandle);
-		//registry.emplace<CColliderType>(staticObject, EColliderType::AABB);
-		//registry.replace<CColliderAABB>(staticObject, glm::vec3{0.5f, 0.5f, 0.5f});
-	}
 }
 
 void Spurv::LevelManager::SpawnInGrid(entt::registry &registry, const AssetManager &assetManager, const long int gridSizePerSide, const float spacing,
@@ -271,7 +131,7 @@ void Spurv::LevelManager::SpawnInGrid(entt::registry &registry, const AssetManag
 
         const entt::entity currentNewEntity = registry.create();
         registry.emplace<Components::CTransform>(currentNewEntity, (glm::vec3(x, y, z) - glm::vec3(centre)) * spacing, glm::zero<glm::vec3>());
-        registry.emplace<Components::CMesh>(currentNewEntity, meshFilepathHandle, materialFilepathHandles[ i % materialCount]);
+        //registry.emplace<Components::CMesh>(currentNewEntity, meshFilepathHandle, materialFilepathHandles[ i % materialCount]);
         if (b50PerLights)
         {
             if ((x + y + z) % 2 == 0)
@@ -314,10 +174,10 @@ void Spurv::LevelManager::CreateVsimExamSpace(entt::registry& registry, AssetMan
 	const MeshFilepathHandle cubeMeshFilepathHandle = assetManager.LoadMesh("engine:Cube");
 	const MeshFilepathHandle sphereMeshFilepathHandle = assetManager.LoadMesh("engine:Sphere");
 	{
-	const entt::entity lampEntity = registry.create();
-	registry.emplace<Components::CTransform>(lampEntity, glm::vec3(87.f/255.f, 7.0f/255.f, 98.3f/255.f), glm::zero<glm::vec3>());
-	registry.emplace<Components::CMesh>(lampEntity, sphereMeshFilepathHandle, lampMaterialFilepathHandle);
-	registry.emplace<Components::CLight>(lampEntity, glm::vec3(1.f), 395.f, 0.8f, 0.f);
+		const entt::entity lampEntity = registry.create();
+		registry.emplace<Components::CTransform>(lampEntity, glm::vec3(46.4f, 70.f, 68.7f), glm::zero<glm::vec3>());
+		//registry.emplace<Components::CMesh>(lampEntity, sphereMeshFilepathHandle, lampMaterialFilepathHandle);
+		registry.emplace<Components::CLight>(lampEntity, glm::vec3(141.f, 142.f, 150.f)/255.f, 244.f, 0.06f, 0.f);
 	}
 
 	{	// original from file
@@ -326,20 +186,19 @@ void Spurv::LevelManager::CreateVsimExamSpace(entt::registry& registry, AssetMan
 
 		glm::vec3 translate{ 0.0f, -50.f, 80.f };
 
-		for(auto & point : pointCloud)
-		{
-			point += translate;
-		}
-
-		renderer.CreatePointCloud(pointCloud, assetManager.GetShaderIndex("Points"));
+		//for(auto & point : pointCloud)
+		//{
+		//	point += translate;
+		//}
+		// renderer.CreatePointCloud(pointCloud, assetManager.GetShaderIndex("Points"));
 
 		{
 			Rendering::Internal::MeshData terrainMeshData = Tools::CreateMeshFromTriangleTerrain(terrain, "textFileTerrain");
 			const MeshFilepathHandle terrainMesh = assetManager.CreateMesh(terrainMeshData);
-
+		
 			const entt::entity terrainEntity = registry.create();
 			//registry.emplace<Components::CTriangleTerrain>(terrainEntity, std::move(terrain));
-
+		
 			registry.emplace<Components::CTransform>(terrainEntity, translate, glm::zero<glm::vec3>());
 			registry.emplace<Components::CMesh>(terrainEntity, terrainMesh, terrainMaterialFilepathHandle);
 		}
@@ -350,27 +209,29 @@ void Spurv::LevelManager::CreateVsimExamSpace(entt::registry& registry, AssetMan
 		
 		std::vector<glm::vec3> pointCloud = LoadPointsBinaries("Assets/LAS/laz_binary.bin");
 		Components::CTriangleTerrain terrain = LoadTriangleTerrainFromPointCloud(pointCloud, 1, 40);
-	
+
+		//renderer.CreatePointCloud(pointCloud, assetManager.GetShaderIndex("Points"));
+		
 		// Triangle terrain to spline surface
 		{
 			Spurv::Components::CBSplineSurface splineSurface{ terrain };
 			Rendering::Internal::MeshData splineSurfaceMeshData{ Spurv::Components::CBSplineSurface::MakeMesh(splineSurface, "TerrainSplineSurface") };
 			const MeshFilepathHandle splineSurfaceMesh = assetManager.CreateMesh(splineSurfaceMeshData);
-
+		
 			const entt::entity splineSurfaceEntity = registry.create();
 			registry.emplace<Components::CBSplineSurface>(splineSurfaceEntity, std::move(splineSurface));
-
+		
 			registry.emplace<Components::CTransform>(splineSurfaceEntity, glm::vec3{ 120.f, 0.f, 120.f }, glm::zero<glm::vec3>(), glm::vec3(1.f));
 			registry.emplace<Components::CMesh>(splineSurfaceEntity, splineSurfaceMesh, terrainMaterialFilepathHandle);
 		}
-
+		
 		{
 			Rendering::Internal::MeshData terrainMeshData = Tools::CreateMeshFromTriangleTerrain(terrain);
 			const MeshFilepathHandle terrainMesh = assetManager.CreateMesh(terrainMeshData);
-
+		
 			const entt::entity terrainEntity = registry.create();
 			registry.emplace<Components::CTriangleTerrain>(terrainEntity, std::move(terrain));
-
+		
 			registry.emplace<Components::CTransform>(terrainEntity, glm::vec3(0.0f), glm::zero<glm::vec3>());
 			registry.emplace<Components::CMesh>(terrainEntity, terrainMesh, terrainMaterialFilepathHandle);
 		}
@@ -385,19 +246,19 @@ void Spurv::LevelManager::CreateVsimExamSpace(entt::registry& registry, AssetMan
 		}
 	}
 
-	// Test case spline surface
-	{
-		Spurv::Components::CBSplineSurface splineSurface{};
-		Rendering::Internal::MeshData splineSurfaceMeshData{ Spurv::Components::CBSplineSurface::MakeMesh(splineSurface, "SplineTest") };
-		CalculateNormals(splineSurfaceMeshData);
-		const MeshFilepathHandle splineSurfaceMesh = assetManager.CreateMesh(splineSurfaceMeshData);
-
-		const entt::entity splineSurfaceEntity = registry.create();
-		registry.emplace<Components::CBSplineSurface>(splineSurfaceEntity, std::move(splineSurface));
-
-		registry.emplace<Components::CTransform>(splineSurfaceEntity, glm::vec3{ -20.f, 0.f, 0.f }, glm::zero<glm::vec3>(), glm::vec3(10.f));
-		registry.emplace<Components::CMesh>(splineSurfaceEntity, splineSurfaceMesh, lampMaterialFilepathHandle);
-	}
+	//// Test case spline surface
+	//{
+	//	Spurv::Components::CBSplineSurface splineSurface{};
+	//	Rendering::Internal::MeshData splineSurfaceMeshData{ Spurv::Components::CBSplineSurface::MakeMesh(splineSurface, "SplineTest") };
+	//	CalculateNormals(splineSurfaceMeshData);
+	//	const MeshFilepathHandle splineSurfaceMesh = assetManager.CreateMesh(splineSurfaceMeshData);
+	//
+	//	const entt::entity splineSurfaceEntity = registry.create();
+	//	registry.emplace<Components::CBSplineSurface>(splineSurfaceEntity, std::move(splineSurface));
+	//
+	//	registry.emplace<Components::CTransform>(splineSurfaceEntity, glm::vec3{ -20.f, 0.f, 0.f }, glm::zero<glm::vec3>(), glm::vec3(10.f));
+	//	registry.emplace<Components::CMesh>(splineSurfaceEntity, splineSurfaceMesh, lampMaterialFilepathHandle);
+	//}
 }
 
 void Spurv::LevelManager::ScanLevels(const std::string &folderPath)
