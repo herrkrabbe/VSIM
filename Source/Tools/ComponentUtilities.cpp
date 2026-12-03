@@ -160,7 +160,7 @@ float Spurv::Tools::GetFrictionFromPoint(Components::CTriangleTerrain const& ter
 		bPointIsOnUpperBorderZ = 1;
 	}
 
-	bool bUseHighFriction{ point.x <= terrain.mFrictionXEnd && point.y <= terrain.mFrictionYEnd };
+	bool bUseHighFriction{ point.x <= terrain.mFrictionXEnd && point.z <= terrain.mFrictionYEnd };
 
 	if (bUseHighFriction)
 	{
