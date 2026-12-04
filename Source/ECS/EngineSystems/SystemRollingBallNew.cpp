@@ -186,27 +186,9 @@ void Spurv::SystemRollingBallNew::Execute(entt::registry &reg, const float & dt)
 
 			if(trianglePlaneInitial == trianglePlaneAfter)
 			{
-				continue;
-				float distance = Tools::DistanceBetweenVectorAndPlane(bTransform.mTranslate, trianglePlaneInitial.GetPointInPlane(), trianglePlaneInitial.GetNormal());
-				distance -= bBall.mRadius;
-				if(distance > 0.f)
-				{
-					continue;
-				}
-				glm::vec3 translateAfter{ bTransform.mTranslate };
-				glm::vec3 velocityAfter{ bVelocity.mVelocity };
-
-				trianglePlaneInitial.RollBallOnPlaneAfterClipping(translateAfter, velocityAfter, bBall.mRadius, dt);
-
-				reg.patch<CTransform>(bEntity, [&translateAfter](CTransform& transform)
-				{
-					transform.mTranslate = translateAfter;
-				});
-				reg.patch<CVelocityRotation>(bEntity, [&velocityAfter](CVelocityRotation& oldVelocity) {
-					oldVelocity.mVelocity = velocityAfter;
-				});
-
-
+				CorrectBallOnSamePlane(reg, bEntity, bBall.mRadius, trianglePlaneInitial,
+									   triangleInitial,
+									   bTransform.mTranslate, bVelocity.mVelocity, dt);
 				continue;
 			}
 			else
@@ -215,85 +197,6 @@ void Spurv::SystemRollingBallNew::Execute(entt::registry &reg, const float & dt)
 									  triangleInitial, triangleAfter,
 									  bTransform.mTranslate, bVelocity.mVelocity, dt);
 				continue;
-			}
-
-			//float sinAngleBetweenPlanes
-			//{
-			//	glm::length( glm::cross(triangleNormalInitial, triangleNormalAfter) ) 
-			//	/ 
-			//	( glm::length(triangleNormalInitial) * glm::length(triangleNormalAfter) ) 
-			//};
-			float angleBetweenPlanes = SignedAngleBetweenVectors(triangleNormalInitial, triangleNormalAfter);
-
-			if(angleBetweenPlanes >= 0.f)
-			{
-				glm::vec3 collisionPlanePoint {Tools::GetSharedCorner(triangleInitial, triangleAfter)};
-
-				//glm::vec3 collisionPlaneNormal //lecture note formula 9.29
-				//{
-				//	(triangleNormalInitial + triangleNormalAfter) / glm::length(triangleNormalInitial + triangleNormalAfter)
-				//};
-				glm::vec3 collisionPlaneNormal //lecture note formula 9.29
-				{
-					glm::normalize(triangleNormalInitial + triangleNormalAfter)
-				};
-
-				glm::vec3 distanceCentertoCollisionPlane // formula on page 145
-				{
-					glm::dot((bTransform.mTranslate - collisionPlanePoint), collisionPlaneNormal) * collisionPlaneNormal
-				};
-				float signedDistance{ glm::dot(distanceCentertoCollisionPlane, collisionPlaneNormal) };
-
-				if(signedDistance>= bBall.mRadius) //no collision
-				{
-					continue;
-				}
-
-				
-
-				//glm::vec3 velocityAfter{ bVelocity.mVelocity - 2 * glm::dot(bVelocity.mVelocity, collisionPlaneNormal) * collisionPlaneNormal };
-				//
-				//glm::vec3 adjustedPosition{};
-				//{
-				//	glm::vec3 term1{((bBall.mRadius - signedDistance) / bBall.mRadius) * bVelocity.mVelocity}; // * dt
-				//	
-				//	glm::vec3 term2{(signedDistance / bBall.mRadius) * velocityAfter}; // * dt
-				//	adjustedPosition = term1 + term2;
-				//};
-
-				//reg.patch<CTransform>(bEntity, [&adjustedPosition](CTransform& transform)
-				//{
-				//	transform.mTranslate += adjustedPosition;
-				//});
-				//reg.patch<CVelocityRotation>(bEntity, [&velocityAfter](CVelocityRotation& oldVelocity) {
-				//	oldVelocity.mVelocity = velocityAfter;
-				//});
-
-				Plane collisionPlane{ collisionPlaneNormal, collisionPlanePoint };
-
-				glm::vec3 translateAfter{ bTransform.mTranslate };
-				glm::vec3 velocityAfter{ bVelocity.mVelocity };
-				collisionPlane.BounceBallOnPlaneAfterClipping(translateAfter, velocityAfter, bBall.mRadius, dt);
-
-				{
-				float distanceToNewtranslate = glm::length(translateAfter- bTransformOriginal.mTranslate) - 0.00001f;
-				float velocityMagnitude = glm::length(bVelocity.mVelocity);
-				if(distanceToNewtranslate > velocityMagnitude)
-				{
-					LOG(MathError, LogLevel::Warning, "New position is too far from original.");
-					translateAfter = bTransform.mTranslate;
-					velocityAfter = bVelocity.mVelocity;
-					collisionPlane.BounceBallOnPlaneAfterClipping(translateAfter, velocityAfter, bBall.mRadius, dt);
-				}
-				}
-
-				reg.patch<CTransform>(bEntity, [&translateAfter](CTransform& transform)
-				{
-					transform.mTranslate = translateAfter;
-				});
-				reg.patch<CVelocityRotation>(bEntity, [&velocityAfter](CVelocityRotation& oldVelocity) {
-					oldVelocity.mVelocity = velocityAfter;
-				});
 			}
         }
     }
@@ -322,6 +225,7 @@ void Spurv::SystemRollingBallNew::CorrectBallOnNewPlane(entt::registry& reg, ent
 		{
 			glm::vec3 adjustby{ glm::normalize(vectorPlaneToInitialCenter) * (radius - std::abs(distancePlaneToInitialCenter))};
 			initialTranslate += adjustby;
+			translate += adjustby;
 		}
 		else
 		{

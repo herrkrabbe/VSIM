@@ -71,7 +71,11 @@ private:
 		static glm::vec4 CalculateABCD(glm::vec3 normal, glm::vec3 const& point);
 	};
 
-	void CorrectBallOnNewPlane(entt::registry& reg, entt::entity bEntity, float radius, Plane const& pInitial, Plane const& pAfter, Tools::Triangle<glm::vec3> const& tInitial, Tools::Triangle<glm::vec3> const& tAfter, glm::vec3 translate, glm::vec3 velocity, float dt);
+	static void CorrectBallOnNewPlane(entt::registry& reg, entt::entity bEntity, float radius, Plane const& pInitial, Plane const& pAfter, Tools::Triangle<glm::vec3> const& tInitial, Tools::Triangle<glm::vec3> const& tAfter, glm::vec3 translate, glm::vec3 velocity, float dt);
+	static inline void CorrectBallOnSamePlane(entt::registry& reg, entt::entity bEntity, float radius, Plane const& plane, Tools::Triangle<glm::vec3> const& triangle, glm::vec3 translate, glm::vec3 velocity, float dt)
+	{
+		CorrectBallOnNewPlane(reg, bEntity, radius, plane, plane, triangle, triangle, translate, velocity, dt);
+	}
 
 	float touchGroundEpsilon{ 0.0001f };
 };
