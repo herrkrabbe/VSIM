@@ -87,7 +87,7 @@ void Spurv::SystemRollingBallNew::Execute(entt::registry &reg, const float & dt)
 
             if(!TriangleIsValid(triangleInitial))
             {
-                auto& newVelocity = reg.patch<CVelocityRotation>(bEntity, [](auto&oldVelocity){oldVelocity = CVelocityRotation{};});
+                reg.patch<CVelocityRotation>(bEntity, [](auto&oldVelocity){oldVelocity = CVelocityRotation{};});
 				LOG(NewRollingBall, LogLevel::Warning, "Ball started in invalid triangle for entity: {}", entt::to_entity(bEntity));
                 continue;
             }
@@ -97,7 +97,7 @@ void Spurv::SystemRollingBallNew::Execute(entt::registry &reg, const float & dt)
 
            
 			glm::vec3 newAcceleration{};
-			glm::vec3 friction{};
+			glm::vec3 frictionImpulseWithoutMass{};
 			{
 				float distanceToSurface = Tools::DistanceBetweenVectorAndPlane(bTransform.mTranslate, trianglePlaneInitial.GetPointInPlane(), trianglePlaneInitial.GetNormal());
 				distanceToSurface -= bBall.mRadius;
@@ -119,10 +119,7 @@ void Spurv::SystemRollingBallNew::Execute(entt::registry &reg, const float & dt)
 						////////////
 						//friction//
 						////////////
-						float frictionMagnitude{};
-						glm::vec3 frictionAcceleration{};
-						float frictionCoefficient{ Tools::GetFrictionFromPoint(tTerrain, tTransform.mTranslate, bTransform.mTranslate) };
-						float cosAngle{ abs(glm::dot(triangleNormalInitial, glm::vec3{0.f, 1.f, 0.f})) };
+						
 
 						//The direction of friction is ALWAYS in the opposite direction of the final momentum in the absence of friction,
 						// projected onto the surface
@@ -133,14 +130,28 @@ void Spurv::SystemRollingBallNew::Execute(entt::registry &reg, const float & dt)
 
 						if(predictedVelocityOnPlaneMagnitude != 0.f)
 						{
+							float frictionCoefficient{ Tools::GetFrictionFromPoint(tTerrain, tTransform.mTranslate, bTransform.mTranslate) };
+							float cosAngle{ abs(glm::dot(triangleNormalInitial, glm::vec3{0.f, 1.f, 0.f})) };
+
 							glm::vec3 frictionDirection{-glm::normalize(predictedVelocityOnPlane)};
+
 							float maxFrictionMagnitude{ frictionCoefficient * cosAngle * gravitationalAcceleration * dt};
 							float frictionMagnitude {std::min(maxFrictionMagnitude, predictedVelocityOnPlaneMagnitude)};
 							if (frictionMagnitude == predictedVelocityOnPlaneMagnitude)
 							{
+								frictionImpulseWithoutMass = glm::vec3(0.f);
+								newAcceleration = glm::vec3(0.f);
+								reg.patch<CVelocityRotation>(bEntity, [&newAcceleration, &dt](CVelocityRotation& oldVelocity) {
+									oldVelocity.mAcceleration = newAcceleration;
+									oldVelocity.mVelocity = glm::vec3(0.f);
+								});
 								LOG(RollingBall, LogLevel::Info, "Ball entering static friction");
 							}
-							friction = frictionDirection* frictionMagnitude;
+							else
+							{
+								frictionImpulseWithoutMass = frictionDirection * frictionMagnitude;
+							}
+							
 						}
 					}
 				}
@@ -159,9 +170,9 @@ void Spurv::SystemRollingBallNew::Execute(entt::registry &reg, const float & dt)
 			}
 
 			CTransform bTransformOriginal {bTransform};
-            reg.patch<CVelocityRotation>(bEntity, [&newAcceleration, &friction, &dt](CVelocityRotation&oldVelocity){
+            reg.patch<CVelocityRotation>(bEntity, [&newAcceleration, &frictionImpulseWithoutMass, &dt](CVelocityRotation&oldVelocity){
 				oldVelocity.mAcceleration = newAcceleration;
-				oldVelocity.mVelocity += oldVelocity.mAcceleration*dt + friction;
+				oldVelocity.mVelocity += oldVelocity.mAcceleration*dt + frictionImpulseWithoutMass;
 			});
 			reg.patch<CTransform>(bEntity, [&bVelocity, &dt](CTransform& transform)
 			{
@@ -177,7 +188,7 @@ void Spurv::SystemRollingBallNew::Execute(entt::registry &reg, const float & dt)
 			auto triangleAfter{ Tools::GetTriangleFromPoint(tTerrain, tTransform.mTranslate, bTransform.mTranslate) };
 			if (!TriangleIsValid(triangleAfter))
 			{
-				auto& newVelocity = reg.patch<CVelocityRotation>(bEntity, [](auto& oldVelocity) {oldVelocity = CVelocityRotation{}; });
+				reg.patch<CVelocityRotation>(bEntity, [](auto& oldVelocity) {oldVelocity = CVelocityRotation{}; });
 				LOG(NewRollingBall, LogLevel::Warning, "Ball has entered invalid triangle for entity: {}", entt::to_entity(bEntity));
 				continue;
 			}
@@ -236,6 +247,7 @@ void Spurv::SystemRollingBallNew::CorrectBallOnNewPlane(entt::registry& reg, ent
 	if(distancePlaneToInitialCenter < 0.f)
 	{
 		collisionPlaneNormal*=-1;
+		return;
 	}
 
 	Plane pCollision{ collisionPlaneNormal , collisionPlanePoint };
