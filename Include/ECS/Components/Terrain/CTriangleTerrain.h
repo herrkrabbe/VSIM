@@ -24,8 +24,8 @@ struct CTriangleTerrain
     std::vector<float> mHeightValues{};
 	int const mFrictionXEnd{};
 	int const mFrictionYEnd{};
-	float mFrictionStandard{0.3f};
-	float mFrictionHigh{0.5f};
+	float mFrictionStandard{0.4f};
+	float mFrictionHigh{0.7f};
     NLOHMANN_DEFINE_TYPE_INTRUSIVE(CTriangleTerrain, mNumVerticesX, mNumVerticesZ,
                                    mHeightValues);
 };
