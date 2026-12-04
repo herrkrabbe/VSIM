@@ -94,13 +94,14 @@ Spurv::Components::CBSplineSurface::CBSplineSurface(const CTriangleTerrain &terr
 
 Spurv::Rendering::Internal::MeshData Spurv::Components::CBSplineSurface::MakeMesh(const CBSplineSurface &surface, std::string name)
 {
+	using namespace Spurv::Rendering::Internal;
     size_t const numIntervalsU{CalculateNumberOfIntervals(surface.mNumControlPointsU, surface.mDegreeU, surface.mHU)};
     size_t const numIntervalsV{CalculateNumberOfIntervals(surface.mNumControlPointsV, surface.mDegreeV, surface.mHV)};
 
     size_t const numPointsU{numIntervalsU+1};
     size_t const numPointsV{numIntervalsV+1};
 
-    std::vector<Rendering::Internal::Vertex> vertexArray(numPointsU*numPointsV, glm::vec3(0.0f));
+    std::vector<Vertex> vertexArray(numPointsU*numPointsV, glm::vec3(0.0f));
     std::vector<unsigned int> indexArray(numPointsU*numPointsV*6);
 
     float x{};
@@ -111,11 +112,12 @@ Spurv::Rendering::Internal::MeshData Spurv::Components::CBSplineSurface::MakeMes
 		auto const startControlPointIntervalV{ Tools::BSpline::FindKnotInterval(z, surface.mDegreeV, surface.mKnotVectorV) };
 		for (size_t i{ 0 }; i < numPointsU; ++i)
         {
+			
 			x = i * surface.mHU;
 			auto const startControlPointIntervalU{ Tools::BSpline::FindKnotInterval(x, surface.mDegreeU, surface.mKnotVectorU) };
             auto const coefficientPair = surface.XYZ_Weights_For_UV_In_Interval(x, z, startControlPointIntervalU, startControlPointIntervalV);
             glm::vec3 point{surface.EvaluateBiquadratic(startControlPointIntervalU, startControlPointIntervalV, coefficientPair.first, coefficientPair.second)};
-			vertexArray.at(i + numPointsU*j) = Spurv::Rendering::Internal::Vertex{point, glm::vec3{0.f}, glm::vec2{(float)i/(float)(numPointsU-1), (float)j / (float)(numPointsV-1)}};
+			vertexArray.at(i + numPointsU*j) = Vertex{point, glm::vec3{0.f}, glm::vec2{(float)i/(float)(numPointsU-1), (float)j / (float)(numPointsV-1)}};
         }
     }
 
@@ -146,8 +148,8 @@ Spurv::Rendering::Internal::MeshData Spurv::Components::CBSplineSurface::MakeMes
         }
     }
 
-    Rendering::Internal::MeshData terrainMeshData = {vertexArray, indexArray, name};
-	Rendering::Internal::CalculateNormals(terrainMeshData);
+    MeshData terrainMeshData = {vertexArray, indexArray, name};
+	CalculateNormals(terrainMeshData);
     return terrainMeshData;
 }
 

@@ -4,6 +4,7 @@
 #include <ECS/Components/Collision/CPhysicsBall.h>
 #include <Tools/ComponentUtilities.h>
 #include <Tools/Math.h>
+#include <Debug/DebugDraw.h>
 
 namespace
 {
@@ -200,15 +201,14 @@ void Spurv::SystemRollingBallNew::Execute(entt::registry &reg, const float & dt)
 				CorrectBallOnSamePlane(reg, bEntity, bBall.mRadius, trianglePlaneInitial,
 									   triangleInitial,
 									   bTransform.mTranslate, bVelocity.mVelocity, dt);
-				continue;
 			}
 			else
 			{
 				CorrectBallOnNewPlane(reg, bEntity, bBall.mRadius, trianglePlaneInitial, trianglePlaneAfter,
 									  triangleInitial, triangleAfter,
 									  bTransform.mTranslate, bVelocity.mVelocity, dt);
-				continue;
 			}
+			Spurv::Debug::DrawDebugLine(reg, bTransformOriginal.mTranslate, bTransform.mTranslate, glm::vec3{0.f, 1.f, 0.f}, 5.f);
         }
     }
 }
