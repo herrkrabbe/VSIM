@@ -306,11 +306,34 @@ void Spurv::SystemRollingBallNew::CorrectBallOnNewPlane(entt::registry& reg, ent
 														glm::vec3 translate, glm::vec3 velocity, float dt)
 {
 	using namespace Spurv::Components;
+	glm::vec3 initialTranslate{ translate - velocity * dt };
 	glm::vec3 collisionPlanePoint{ Tools::GetSharedCorner(tInitial, tAfter)};
 	glm::vec3 collisionPlaneNormal //lecture note formula 9.29
 	{
 		glm::normalize(pInitial.GetNormal() + pAfter.GetNormal())
 	};
+	glm::vec3 vectorPlaneToInitialCenter{ glm::dot((initialTranslate - collisionPlanePoint), collisionPlaneNormal) * collisionPlaneNormal };
+	float distancePlaneToInitialCenter{ glm::dot(vectorPlaneToInitialCenter, collisionPlaneNormal) };
+
+	if(std::abs(distancePlaneToInitialCenter) < radius)
+	{
+		glm::vec3 direction{ glm::normalize(vectorPlaneToInitialCenter) };
+		if(!glm::any(glm::isnan(direction)))
+		{
+			glm::vec3 adjustby{ glm::normalize(vectorPlaneToInitialCenter) * (radius - std::abs(distancePlaneToInitialCenter))};
+			initialTranslate += adjustby;
+		}
+		else
+		{
+			LOG(RollingBall, LogLevel::Warning, "Ball was exactly inside collision plane");
+		}
+	}
+
+	if(distancePlaneToInitialCenter < 0.f)
+	{
+		collisionPlaneNormal*=-1;
+	}
+
 	Plane pCollision{ collisionPlaneNormal , collisionPlanePoint };
 	glm::vec3 velocityReflected {velocity -2*glm::dot(collisionPlaneNormal, velocity)* collisionPlaneNormal};
 	glm::vec3 vectorPlaneToBallCenter { glm::dot((translate - collisionPlanePoint), collisionPlaneNormal) * collisionPlaneNormal };
@@ -323,7 +346,7 @@ void Spurv::SystemRollingBallNew::CorrectBallOnNewPlane(entt::registry& reg, ent
 
 	glm::vec3 adjustPositionBy { (radius - distancePlaneToBallCenter) / radius * velocity + distancePlaneToBallCenter / radius * velocityReflected };
 	adjustPositionBy *= dt;
-	glm::vec3 initialTranslate {translate - velocity*dt};
+	
 	translate = initialTranslate;
 	translate += adjustPositionBy; //- velocity*dt;
 
