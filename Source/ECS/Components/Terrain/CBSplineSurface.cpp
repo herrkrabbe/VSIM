@@ -158,7 +158,7 @@ Spurv::Rendering::Internal::MeshData Spurv::Components::CBSplineSurface::MakeMes
     }
 
     Rendering::Internal::MeshData terrainMeshData = {vertexArray, indexArray, name};
-
+	Rendering::Internal::CalculateNormals(terrainMeshData);
     return terrainMeshData;
 }
 

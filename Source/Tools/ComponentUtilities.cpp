@@ -199,15 +199,11 @@ Spurv::Rendering::Internal::MeshData Spurv::Tools::CreateMeshFromTriangleTerrain
         float z = static_cast<float>(valZ);
         glm::vec3 pos = glm::vec3(x, y, z);
 
-        float r = ((float) valX) / (-1 + (float) numVerticesX);
-        float b = ((float) valZ) / (-1 + (float) numVerticesZ);
-        glm::vec3 rgb = glm::vec3(r, g, b);
-
-        float u = r;
-        float v = b;
+        float u = ((float)valX) / (-1 + (float)numVerticesX);
+        float v = ((float)valZ) / (-1 + (float)numVerticesZ);
         glm::vec2 uv = glm::vec2(u, v);
 
-        Rendering::Internal::Vertex ver = {pos, rgb, uv};
+		Rendering::Internal::Vertex ver = { pos, glm::vec3(0.0f), uv };
 
         vertexBuffer.at(i) = ver;
 
@@ -233,8 +229,9 @@ Spurv::Rendering::Internal::MeshData Spurv::Tools::CreateMeshFromTriangleTerrain
         indexBuffer.push_back(indexBottomLeft   );
     }
 
-
-    return Rendering::Internal::MeshData(vertexBuffer, indexBuffer, name);
+	Rendering::Internal::MeshData triangleTerrainMeshData(vertexBuffer, indexBuffer, name);
+	Rendering::Internal::CalculateNormals(triangleTerrainMeshData);
+	return triangleTerrainMeshData;
 }
 
 glm::mat4 Spurv::Tools::GetMatrix(Spurv::Components::CTransform const &transform)

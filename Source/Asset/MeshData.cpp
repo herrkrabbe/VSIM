@@ -140,19 +140,29 @@ std::optional<Spurv::Rendering::Internal::MeshData> Spurv::Rendering::Internal::
 
 void Spurv::Rendering::Internal::CalculateNormals(Rendering::Internal::MeshData &data)
 {
-    for (size_t i = 0; i + 2 < data.Indices.size(); i+=3)
-    {
-        Rendering::Internal::Vertex& a = data.Vertices[data.Indices[i]];
-        Rendering::Internal::Vertex& b = data.Vertices[data.Indices[i + 1]];
-        Rendering::Internal::Vertex& c = data.Vertices[data.Indices[i + 2]];
+	for (auto& vertex : data.Vertices)
+	{
+		vertex.Normal = glm::vec3(0.0f);
+	}
 
-        const glm::vec3 faceNormal = glm::normalize(
-            glm::cross(b.Position - a.Position, c.Position - a.Position));
+	for (size_t i = 0; i + 2 < data.Indices.size(); i += 3)
+	{
+		Rendering::Internal::Vertex& a = data.Vertices[data.Indices[i]];
+		Rendering::Internal::Vertex& b = data.Vertices[data.Indices[i + 1]];
+		Rendering::Internal::Vertex& c = data.Vertices[data.Indices[i + 2]];
 
-        a.Normal = faceNormal;
-        b.Normal = faceNormal;
-        c.Normal = faceNormal;
-    }
+		const glm::vec3 faceNormal = glm::normalize(
+			glm::cross(b.Position - a.Position, c.Position - a.Position));
+
+		a.Normal += faceNormal;
+		b.Normal += faceNormal;
+		c.Normal += faceNormal;
+	}
+
+	for (auto& vertex : data.Vertices)
+	{
+		vertex.Normal = glm::normalize(vertex.Normal);
+	}
 }
 
 
