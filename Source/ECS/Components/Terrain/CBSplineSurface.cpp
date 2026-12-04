@@ -94,8 +94,8 @@ Spurv::Components::CBSplineSurface::CBSplineSurface(const CTriangleTerrain &terr
 
 Spurv::Rendering::Internal::MeshData Spurv::Components::CBSplineSurface::MakeMesh(const CBSplineSurface &surface, std::string name)
 {
-    size_t const numIntervalsU{CalculateNumberOfIntervals(surface.mNumControlPointsU, surface.mDegreeU, surface.mHU)}; //TODO
-    size_t const numIntervalsV{CalculateNumberOfIntervals(surface.mNumControlPointsV, surface.mDegreeV, surface.mHV)}; //TODO
+    size_t const numIntervalsU{CalculateNumberOfIntervals(surface.mNumControlPointsU, surface.mDegreeU, surface.mHU)};
+    size_t const numIntervalsV{CalculateNumberOfIntervals(surface.mNumControlPointsV, surface.mDegreeV, surface.mHV)};
 
     size_t const numPointsU{numIntervalsU+1};
     size_t const numPointsV{numIntervalsV+1};
@@ -142,17 +142,6 @@ Spurv::Rendering::Internal::MeshData Spurv::Components::CBSplineSurface::MakeMes
                 indexArray.at(index+3) = bottomLeft;
                 indexArray.at(index+4) = topRight;
                 indexArray.at(index+5) = bottomRight;
-
-                //LOG(SplineSurface, LogLevel::Info, "Make triangle One\n\tIndices: {}, {}, {}\n\tVertices: ({}, {}, {}), ({}, {}, {}), ({}, {}, {})",
-                //    bottomLeft, topLeft, topRight,
-				//	vertexArray.at(bottomLeft).Position.x, vertexArray.at(bottomLeft).Position.y, vertexArray.at(bottomLeft).Position.z,
-				//	vertexArray.at(topLeft).Position.x, vertexArray.at(topLeft).Position.y, vertexArray.at(topLeft).Position.z,
-				//	vertexArray.at(topRight).Position.x, vertexArray.at(topRight).Position.y, vertexArray.at(topRight).Position.z);
-				//LOG(SplineSurface, LogLevel::Info, "Make triangle Two\n\tIndices: {}, {}, {}\n\tVertices: ({}, {}, {}), ({}, {}, {}), ({}, {}, {})",
-				//	bottomLeft, topLeft, bottomRight,
-				//	vertexArray.at(bottomLeft).Position.x, vertexArray.at(bottomLeft).Position.y, vertexArray.at(bottomLeft).Position.z,
-				//	vertexArray.at(topLeft).Position.x, vertexArray.at(topLeft).Position.y, vertexArray.at(topLeft).Position.z,
-				//	vertexArray.at(bottomRight).Position.x, vertexArray.at(bottomRight).Position.y, vertexArray.at(bottomRight).Position.z);
             }
         }
     }
@@ -167,33 +156,6 @@ Spurv::Rendering::Internal::MeshData Spurv::Components::CBSplineSurface::MakeMes
     return MakeMesh(Spurv::Components::CBSplineSurface{terrain}, name);
 }
 
-//Spurv::Components::CTriangleTerrain Spurv::Components::CBSplineSurface::ToTriangleTerrain() const
-//{
-//	size_t const numIntervalsU{ CalculateNumberOfIntervals(mNumControlPointsU, mDegreeU, mHU) }; //TODO
-//	size_t const numIntervalsV{ CalculateNumberOfIntervals(mNumControlPointsV, mDegreeV, mHV) }; //TODO
-//
-//	size_t const numPointsU{ numIntervalsU + 1 };
-//	size_t const numPointsV{ numIntervalsV + 1 };
-//
-//	std::vector<Rendering::Internal::Vertex> vertexArray(numPointsU * numPointsV, glm::vec3(0.0f));
-//
-//	float x{};
-//	float z{};
-//	for (size_t j{ 0 }; j < numPointsV; ++j)
-//	{
-//		z = j * mHV;
-//		auto const startControlPointIntervalV{ Tools::BSpline::FindKnotInterval(z, mDegreeV, mKnotVectorV) };
-//		for (size_t i{ 0 }; i < numPointsU; ++i)
-//		{
-//			x = i * mHU;
-//			auto const startControlPointIntervalU{ Tools::BSpline::FindKnotInterval(x, mDegreeU, mKnotVectorU) };
-//			auto const coefficientPair = XYZ_Weights_For_UV_In_Interval(x, z, startControlPointIntervalU, startControlPointIntervalV);
-//			glm::vec3 point{ EvaluateBiquadratic(startControlPointIntervalU, startControlPointIntervalV, coefficientPair.first, coefficientPair.second) };
-//			vertexArray.at(i + numPointsU * j) = Spurv::Rendering::Internal::Vertex{ point, glm::vec3{0.f}, glm::vec2{(float)i / (float)(numPointsU - 1), (float)j / (float)(numPointsV - 1)} };
-//		}
-//	}
-//	return CTriangleTerrain{numPointsU, numPointsV, };
-//}
 
 size_t Spurv::Components::CBSplineSurface::CalculateNumberOfIntervals(size_t const numControlPoints, size_t const degree, float const interval)
 {
